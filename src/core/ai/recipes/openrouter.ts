@@ -59,6 +59,13 @@ export const openrouter: Recipe = {
       'X-OpenRouter-Title': title,
       // Back-compat alias documented as still-supported.
       'X-Title': title,
+      // Helmsman-private (do NOT upstream): local-gateway compat for 9router /
+      // Claude-Code-Router fork. The AI SDK's generateText omits `stream`, and
+      // 9router defaults to SSE — which the SDK can't parse on the non-streaming
+      // path ("Invalid JSON response"). 9router honors `Accept: application/json`
+      // to force a non-streaming JSON body. Real openrouter.ai ignores this
+      // header, so it's safe everywhere. This is OUR infra choice, not upstream's.
+      'Accept': 'application/json',
     };
   },
   touchpoints: {
