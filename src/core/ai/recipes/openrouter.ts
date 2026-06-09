@@ -59,6 +59,14 @@ export const openrouter: Recipe = {
       'X-OpenRouter-Title': title,
       // Back-compat alias documented as still-supported.
       'X-Title': title,
+      // Helmsman-private (do NOT upstream), CONFIG-GATED: when
+      // GBRAIN_FORCE_JSON_ACCEPT=1, force a non-streaming JSON body. Local
+      // gateways (9router / Claude-Code-Router) default to SSE when the AI SDK's
+      // generateText omits `stream`, which the SDK can't parse on the
+      // non-streaming path ("Invalid JSON response"). The flag is OFF by
+      // default → identical to upstream → never conflicts on future merges.
+      // Real openrouter.ai ignores the header even when set.
+      ...(env.GBRAIN_FORCE_JSON_ACCEPT === '1' ? { Accept: 'application/json' } : {}),
     };
   },
   touchpoints: {
